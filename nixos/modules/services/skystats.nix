@@ -14,19 +14,23 @@ let
     mkOption
     types
     ;
+  # Skystats is not in nixpkgs, so only use pkgs.skystats if an overlay provides it.
+  skystatsPkgs = {
+    skystats = pkgs.skystats or (pkgs.callPackage ../../../pkgs/by-name/sk/skystats/package.nix { });
+  };
   coordinate = types.nullOr (types.either types.number types.str);
 in
 {
   options.services.skystats = {
     enable = mkEnableOption "Skystats, an ADS-B aircraft statistics application";
 
-    package = mkPackageOption pkgs "skystats" { };
+    package = mkPackageOption skystatsPkgs "skystats" { };
 
     port = mkOption {
       type = types.port;
       default = 8080;
       description = ''
-        Port of the Skystats API. Skystats always listens on all interfaces;
+        Port of the Skystats API. Skystats always listens on all interfaces.
       '';
     };
 
@@ -181,22 +185,25 @@ in
       ++ lib.optional cfg.database.createLocally "postgresql.target";
       requires = lib.optional cfg.database.createLocally "postgresql.target";
 
-      environment =
-        lib.mapAttrs (_: toString) (lib.filterAttrs (_: v: v != null) cfg.settings)
-        // {
-          # Without this, Skystats forks and writes its logs next to its binary.
-          DOCKER_ENV = "true";
-          API_PORT = toString cfg.port;
-          # With an empty host, the PostgreSQL clients fall back to PGHOST. The
-          # socket path can't be used directly as Skystats puts DB_HOST in a URL.
-          DB_HOST = if cfg.database.createLocally then "" else cfg.database.host;
-          DB_PORT = toString cfg.database.port;
-          DB_NAME = cfg.database.name;
-          DB_USER = cfg.database.user;
-        }
-        // lib.optionalAttrs cfg.database.createLocally {
-          PGHOST = "/run/postgresql";
-        };
+      environment = {
+        # The only value supported upstream; "Above Me" fails if it is unset.
+        ABOVE_RADIUS = "20";
+      }
+      // lib.mapAttrs (_: toString) (lib.filterAttrs (_: v: v != null) cfg.settings)
+      // {
+        # Without this, Skystats forks and writes its logs next to its binary.
+        DOCKER_ENV = "true";
+        API_PORT = toString cfg.port;
+        # With an empty host, the PostgreSQL clients fall back to PGHOST. The
+        # socket path can't be used directly as Skystats puts DB_HOST in a URL.
+        DB_HOST = if cfg.database.createLocally then "" else cfg.database.host;
+        DB_PORT = toString cfg.database.port;
+        DB_NAME = cfg.database.name;
+        DB_USER = cfg.database.user;
+      }
+      // lib.optionalAttrs cfg.database.createLocally {
+        PGHOST = "/run/postgresql";
+      };
 
       serviceConfig = {
         ExecStart = lib.getExe cfg.package;

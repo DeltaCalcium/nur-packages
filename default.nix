@@ -15,11 +15,11 @@
   # The `lib`, `overlays`, `nixosModules`, `homeModules`,
   # `darwinModules` and `flakeModules` names are special
   lib = import ./lib { inherit pkgs; }; # functions
-  nixosModules = import ./nixos-modules; # NixOS modules
+  nixosModules = import ./nixos/modules; # NixOS modules
   # homeModules = { }; # Home Manager modules
   # darwinModules = { }; # nix-darwin modules
   # flakeModules = { }; # flake-parts modules
   overlays = import ./overlays; # nixpkgs overlays
 
-  skystats = pkgs.callPackage ./pkgs/skystats { };
+  skystats = pkgs.callPackage ./pkgs/by-name/sk/skystats/package.nix { };
 }
