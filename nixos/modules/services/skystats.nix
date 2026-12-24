@@ -12,6 +12,7 @@ let
     mkPackageOption
     mkIf
     mkOption
+    nullOr
     types
     ;
   # Skystats is not in nixpkgs, so only use pkgs.skystats if an overlay provides it.
