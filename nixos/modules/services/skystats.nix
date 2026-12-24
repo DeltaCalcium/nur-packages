@@ -12,7 +12,6 @@ let
     mkPackageOption
     mkIf
     mkOption
-    nullOr
     types
     ;
   # Skystats is not in nixpkgs, so only use pkgs.skystats if an overlay provides it.
@@ -52,7 +51,7 @@ in
             description = "URL of the readsb `aircraft.json` file.";
           };
           DOMESTIC_COUNTRY_ISO = mkOption {
-            type = nullOr types.str;
+            type = types.nullOr types.str;
             default = null;
             example = "GB";
             description = "ISO 2-letter code of the country the receiver is in.";
