@@ -51,7 +51,8 @@ in
             description = "URL of the readsb `aircraft.json` file.";
           };
           DOMESTIC_COUNTRY_ISO = mkOption {
-            type = types.str;
+            type = nullOr types.str;
+            default = null;
             example = "GB";
             description = "ISO 2-letter code of the country the receiver is in.";
           };
